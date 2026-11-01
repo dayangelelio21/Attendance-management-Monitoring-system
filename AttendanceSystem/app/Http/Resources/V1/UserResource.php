@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\V1;
 
+use App\Http\Resources\AttendanceResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -13,9 +14,12 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
-            'attendances' => $this->whenLoaded('attendances', function () {
-                return $this->attendances;
-            }),
+
+            // Include attendance records only when requested.
+            'attendances' => AttendanceResource::collection(
+                $this->whenLoaded('attendances')
+            ),
+
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

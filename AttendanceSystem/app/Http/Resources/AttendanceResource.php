@@ -15,7 +15,6 @@ class AttendanceResource extends JsonResource
             'attendance_date' => $this->attendance_date,
             'status' => $this->status,
 
-            // Include these fields only when viewing one attendance record.
             'time_in' => $this->when(
                 $request->routeIs('attendances.show'),
                 $this->time_in
@@ -31,7 +30,10 @@ class AttendanceResource extends JsonResource
                 $this->remarks
             ),
 
-            'user' => new UserResource($this->whenLoaded('user')),
+            // Include the user only when the relationship is loaded.
+            'user' => new UserResource(
+                $this->whenLoaded('user')
+            ),
 
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

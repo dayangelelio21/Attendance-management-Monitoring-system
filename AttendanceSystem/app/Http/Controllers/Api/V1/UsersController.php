@@ -2,32 +2,39 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\UserResource;
 use App\Models\User;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-class UsersController extends Controller
+class UsersController extends APIController
 {
     /**
      * GET /api/v1/users
-     * Display all users.
+     * Optionally include attendance records.
      */
     public function index(): AnonymousResourceCollection
     {
+        $query = User::query();
+
+        if ($this->include('attendances')) {
+            $query->with('attendances');
+        }
+
         return UserResource::collection(
-            User::with('attendances')->paginate(10)
+            $query->paginate(10)
         );
     }
 
     /**
      * GET /api/v1/users/{user}
-     * Display one user.
+     * Optionally include attendance records.
      */
     public function show(User $user): UserResource
     {
-        return new UserResource(
-            $user->load('attendances')
-        );
+        if ($this->include('attendances')) {
+            $user->load('attendances');
+        }
+
+        return new UserResource($user);
     }
 }
