@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Filters\V1\AttendanceFilter;
 use App\Http\Resources\AttendanceResource;
 use App\Models\Attendance;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -10,11 +11,11 @@ class AttendanceController extends APIController
 {
     /**
      * GET /api/v1/attendances
-     * Optionally include user information.
+     * Display filtered attendance records.
      */
-    public function index(): AnonymousResourceCollection
+    public function index(AttendanceFilter $filters): AnonymousResourceCollection
     {
-        $query = Attendance::query();
+        $query = Attendance::filter($filters);
 
         if ($this->include('user')) {
             $query->with('user');
@@ -27,7 +28,7 @@ class AttendanceController extends APIController
 
     /**
      * GET /api/v1/attendances/{attendance}
-     * Optionally include user information.
+     * Display one attendance record.
      */
     public function show(Attendance $attendance): AttendanceResource
     {
