@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AttendanceController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\UsersController;
 use Illuminate\Support\Facades\Route;
 
 // Public authentication routes
@@ -17,6 +18,10 @@ Route::middleware('auth:api')->group(function () {
 
     // Attendance management
     Route::apiResource('attendances', AttendanceController::class)
+        ->only(['index', 'show']);
+
+    // Users management - list and show only
+    Route::apiResource('users', UsersController::class)
         ->only(['index', 'show']);
 
 });

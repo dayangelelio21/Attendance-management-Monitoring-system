@@ -11,7 +11,7 @@ class AttendanceController extends Controller
 {
     /**
      * GET /api/v1/attendances
-     * Returns all attendance records using AttendanceResource.
+     * Display all attendance records.
      */
     public function index(): AnonymousResourceCollection
     {
@@ -22,10 +22,12 @@ class AttendanceController extends Controller
 
     /**
      * GET /api/v1/attendances/{attendance}
-     * Returns one attendance record.
+     * Display one attendance record.
      */
     public function show(Attendance $attendance): AttendanceResource
     {
-        return new AttendanceResource($attendance->load('user'));
+        return new AttendanceResource(
+            $attendance->load('user')
+        );
     }
 }
