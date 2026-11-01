@@ -8,12 +8,15 @@ use Illuminate\Support\Facades\Route;
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
-// Protected authentication routes
+// Protected routes
 Route::middleware('auth:api')->group(function () {
+
+    // Authentication
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    // Attendance routes
+    // Attendance management
     Route::apiResource('attendances', AttendanceController::class)
-        ->only(['index']);
+        ->only(['index', 'show']);
+
 });
