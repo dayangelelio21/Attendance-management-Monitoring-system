@@ -21,6 +21,12 @@ Route::middleware('auth:api')->group(function () {
     Route::apiResource('attendances', AttendanceController::class)
         ->only(['index', 'show', 'store', 'destroy']);
 
+    // PUT replaces the entire attendance record
+    Route::put(
+        'attendances/{attendance}',
+        [AttendanceController::class, 'replace']
+    )->name('attendances.replace');
+
     // Users management
     Route::apiResource('users', UsersController::class)
         ->only(['index', 'show']);

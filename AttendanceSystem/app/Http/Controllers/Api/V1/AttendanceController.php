@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Filters\V1\AttendanceFilter;
+use App\Http\Requests\Api\V1\ReplaceAttendanceRequest;
 use App\Http\Requests\Api\V1\StoreAttendanceRequest;
 use App\Http\Resources\AttendanceResource;
 use App\Models\Attendance;
@@ -43,13 +44,26 @@ class AttendanceController extends APIController
         return new AttendanceResource($attendance);
     }
 
-    /**
-     * Delete an attendance record.
-     */
     public function destroy(Attendance $attendance)
     {
         $attendance->delete();
 
         return $this->ok('Attendance successfully deleted.');
+    }
+
+    /**
+     * Replace the entire attendance record.
+     */
+    public function replace(
+        ReplaceAttendanceRequest $request,
+        Attendance $attendance
+    ): AttendanceResource {
+        $attendance->update(
+            $request->mappedAttributes()
+        );
+
+        return new AttendanceResource(
+            $attendance->load('user')
+        );
     }
 }
