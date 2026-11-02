@@ -6,26 +6,20 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class BaseAttendanceRequest extends FormRequest
 {
-    /**
-     * Convert the JSON:API request body into database attributes.
-     */
     protected function prepareForValidation(): void
     {
         $data = $this->input('data', []);
-
         $attributes = $data['attributes'] ?? [];
 
-        $userId = $data['relationships']['user']['data']['id'] ?? null;
+        $mergedData = $attributes;
 
-        $this->merge([
-            ...$attributes,
-            'user_id' => $userId,
-        ]);
+        if (isset($data['relationships']['user']['data']['id'])) {
+            $mergedData['user_id'] = $data['relationships']['user']['data']['id'];
+        }
+
+        $this->merge($mergedData);
     }
 
-    /**
-     * Return the mapped attendance attributes.
-     */
     public function mappedAttributes(array $overrides = []): array
     {
         return array_merge(
@@ -41,9 +35,6 @@ class BaseAttendanceRequest extends FormRequest
         );
     }
 
-    /**
-     * Custom validation messages.
-     */
     public function messages(): array
     {
         return [

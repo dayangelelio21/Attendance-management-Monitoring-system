@@ -27,6 +27,12 @@ Route::middleware('auth:api')->group(function () {
         [AttendanceController::class, 'replace']
     )->name('attendances.replace');
 
+    // PATCH updates selected attendance fields
+    Route::patch(
+        'attendances/{attendance}',
+        [AttendanceController::class, 'update']
+    )->name('attendances.update');
+
     // Users management
     Route::apiResource('users', UsersController::class)
         ->only(['index', 'show']);
