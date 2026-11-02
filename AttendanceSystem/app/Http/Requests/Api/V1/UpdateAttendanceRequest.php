@@ -7,23 +7,25 @@ use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 
 class UpdateAttendanceRequest extends BaseAttendanceRequest
 {
+    private function getTokenAbilities(): array
+    {
+        try {
+            $abilities = JWTAuth::parseToken()
+                ->getPayload()
+                ->get('abilities') ?? [];
+
+            return is_array($abilities) ? $abilities : [];
+        } catch (\Throwable $exception) {
+            return [];
+        }
+    }
+
     public function authorize(): bool
     {
-        $abilities = JWTAuth::parseToken()
-            ->getPayload()
-            ->get('abilities') ?? [];
+        $abilities = $this->getTokenAbilities();
 
-        if (!is_array($abilities)) {
-            $abilities = [];
-        }
-
-        return in_array(
-            Abilities::UpdateOwnAttendance,
-            $abilities
-        ) || in_array(
-            Abilities::UpdateAnyAttendance,
-            $abilities
-        );
+        return in_array(Abilities::UpdateOwnAttendance, $abilities)
+            || in_array(Abilities::UpdateAnyAttendance, $abilities);
     }
 
     public function rules(): array
@@ -41,14 +43,11 @@ class UpdateAttendanceRequest extends BaseAttendanceRequest
                 'date_format:H:i',
                 'after:time_in',
             ],
-
             'status' => [
                 'sometimes',
                 'in:present,late,absent,excused',
             ],
-
             'remarks' => ['sometimes', 'nullable', 'string', 'max:1000'],
-
             'user_id' => [
                 'sometimes',
                 'integer',
@@ -56,15 +55,8 @@ class UpdateAttendanceRequest extends BaseAttendanceRequest
             ],
         ];
 
-        $abilities = JWTAuth::parseToken()
-            ->getPayload()
-            ->get('abilities') ?? [];
+        $abilities = $this->getTokenAbilities();
 
-        if (!is_array($abilities)) {
-            $abilities = [];
-        }
-
-        // Regular users cannot change attendance ownership.
         if (!in_array(Abilities::UpdateAnyAttendance, $abilities)) {
             $rules['user_id'] = ['prohibited'];
         }
