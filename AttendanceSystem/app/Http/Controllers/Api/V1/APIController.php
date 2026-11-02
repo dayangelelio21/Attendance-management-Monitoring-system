@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Traits\ApiResponses;
 
 class APIController extends Controller
 {
+    use ApiResponses;
+
     /**
      * Check whether the client requested a relationship
      * through the include query parameter.

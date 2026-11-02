@@ -19,7 +19,7 @@ Route::middleware('auth:api')->group(function () {
 
     // Attendance management
     Route::apiResource('attendances', AttendanceController::class)
-        ->only(['index', 'show']);
+        ->only(['index', 'show', 'store']);
 
     // Users management
     Route::apiResource('users', UsersController::class)
