@@ -11,13 +11,16 @@ class BaseAttendanceRequest extends FormRequest
         $data = $this->input('data', []);
         $attributes = $data['attributes'] ?? [];
 
-        $mergedData = $attributes;
+        $this->merge($attributes);
 
-        if (isset($data['relationships']['user']['data']['id'])) {
-            $mergedData['user_id'] = $data['relationships']['user']['data']['id'];
+        $userId = $data['relationships']['user']['data']['id'] ?? null;
+
+        // Only merge user_id when the request actually supplies it.
+        if ($userId !== null) {
+            $this->merge([
+                'user_id' => $userId,
+            ]);
         }
-
-        $this->merge($mergedData);
     }
 
     public function mappedAttributes(array $overrides = []): array

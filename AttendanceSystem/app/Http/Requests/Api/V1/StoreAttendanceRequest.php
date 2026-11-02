@@ -2,24 +2,23 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Permissions\V1\Abilities;
+use Illuminate\Validation\Rule;
+use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
+
 class StoreAttendanceRequest extends BaseAttendanceRequest
 {
-    /**
-     * Determine whether the user can make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Validation rules for creating attendance records.
-     */
     public function rules(): array
     {
-        return [
+        $rules = [
             'data' => ['required', 'array'],
             'data.type' => ['required', 'in:attendances'],
+            'data.attributes' => ['required', 'array'],
 
             'attendance_date' => ['required', 'date'],
             'time_in' => ['nullable', 'date_format:H:i'],
@@ -32,7 +31,26 @@ class StoreAttendanceRequest extends BaseAttendanceRequest
 
             'remarks' => ['nullable', 'string', 'max:1000'],
 
-            'user_id' => ['required', 'integer', 'exists:users,id'],
+            'user_id' => [
+                'required',
+                'integer',
+                'exists:users,id',
+            ],
         ];
+
+        $abilities = JWTAuth::parseToken()
+            ->getPayload()
+            ->get('abilities') ?? [];
+
+        // Regular users can create attendance only for themselves.
+        if (
+            !in_array(Abilities::UpdateAnyAttendance, $abilities)
+        ) {
+            $rules['user_id'][] = Rule::in([
+                $this->user()->id,
+            ]);
+        }
+
+        return $rules;
     }
 }
