@@ -14,6 +14,7 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
+            'is_manager' => $this->is_manager,
 
             // Include attendance records only when requested.
             'attendances' => AttendanceResource::collection(

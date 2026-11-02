@@ -16,6 +16,7 @@ final class Abilities
 
     // User management abilities
     public const ViewUsers = 'user:read';
+    public const CreateUsers = 'user:create';
     public const UpdateUsers = 'user:update';
     public const DeleteUsers = 'user:delete';
 
@@ -30,7 +31,9 @@ final class Abilities
                 self::CreateAttendance,
                 self::UpdateAnyAttendance,
                 self::DeleteAnyAttendance,
+
                 self::ViewUsers,
+                self::CreateUsers,
                 self::UpdateUsers,
                 self::DeleteUsers,
             ];

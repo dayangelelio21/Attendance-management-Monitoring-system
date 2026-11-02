@@ -30,9 +30,19 @@ Route::middleware('auth:api')->group(function () {
         [AttendanceController::class, 'update']
     )->name('attendances.update');
 
-    // User routes
+    // User management routes
     Route::apiResource('users', UsersController::class)
-        ->only(['index', 'show']);
+        ->only(['index', 'show', 'store', 'destroy']);
+
+    Route::put(
+        'users/{user}',
+        [UsersController::class, 'replace']
+    )->name('users.replace');
+
+    Route::patch(
+        'users/{user}',
+        [UsersController::class, 'update']
+    )->name('users.update');
 
     // Nested attendance routes for specific users
     Route::apiResource(
@@ -42,13 +52,11 @@ Route::middleware('auth:api')->group(function () {
         ->only(['index', 'store', 'destroy'])
         ->scoped();
 
-    // Replace a specific user's attendance
     Route::put(
         'users/{user}/attendances/{attendance}',
         [UserAttendancesController::class, 'replace']
     )->scopeBindings();
 
-    // Update a specific user's attendance
     Route::patch(
         'users/{user}/attendances/{attendance}',
         [UserAttendancesController::class, 'update']
