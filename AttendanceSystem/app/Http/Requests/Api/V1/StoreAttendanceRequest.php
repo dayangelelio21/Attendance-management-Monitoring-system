@@ -10,7 +10,15 @@ class StoreAttendanceRequest extends BaseAttendanceRequest
 {
     public function authorize(): bool
     {
-        return true;
+        $abilities = JWTAuth::parseToken()
+            ->getPayload()
+            ->get('abilities') ?? [];
+
+        if (!is_array($abilities)) {
+            $abilities = [];
+        }
+
+        return in_array(Abilities::CreateAttendance, $abilities);
     }
 
     public function rules(): array
@@ -22,7 +30,11 @@ class StoreAttendanceRequest extends BaseAttendanceRequest
 
             'attendance_date' => ['required', 'date'],
             'time_in' => ['nullable', 'date_format:H:i'],
-            'time_out' => ['nullable', 'date_format:H:i', 'after:time_in'],
+            'time_out' => [
+                'nullable',
+                'date_format:H:i',
+                'after:time_in',
+            ],
 
             'status' => [
                 'required',
@@ -42,10 +54,13 @@ class StoreAttendanceRequest extends BaseAttendanceRequest
             ->getPayload()
             ->get('abilities') ?? [];
 
-        // Regular users can create attendance only for themselves.
-        if (
-            !in_array(Abilities::UpdateAnyAttendance, $abilities)
-        ) {
+        if (!is_array($abilities)) {
+            $abilities = [];
+        }
+
+        // By default, users can only create their own attendance.
+        // Managers with UpdateAnyAttendance can assign another user.
+        if (!in_array(Abilities::UpdateAnyAttendance, $abilities)) {
             $rules['user_id'][] = Rule::in([
                 $this->user()->id,
             ]);

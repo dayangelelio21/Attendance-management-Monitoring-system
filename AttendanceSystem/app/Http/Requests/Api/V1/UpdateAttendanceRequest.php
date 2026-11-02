@@ -3,14 +3,27 @@
 namespace App\Http\Requests\Api\V1;
 
 use App\Permissions\V1\Abilities;
-use Illuminate\Validation\Rule;
 use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 
 class UpdateAttendanceRequest extends BaseAttendanceRequest
 {
     public function authorize(): bool
     {
-        return true;
+        $abilities = JWTAuth::parseToken()
+            ->getPayload()
+            ->get('abilities') ?? [];
+
+        if (!is_array($abilities)) {
+            $abilities = [];
+        }
+
+        return in_array(
+            Abilities::UpdateOwnAttendance,
+            $abilities
+        ) || in_array(
+            Abilities::UpdateAnyAttendance,
+            $abilities
+        );
     }
 
     public function rules(): array
@@ -28,11 +41,14 @@ class UpdateAttendanceRequest extends BaseAttendanceRequest
                 'date_format:H:i',
                 'after:time_in',
             ],
+
             'status' => [
                 'sometimes',
                 'in:present,late,absent,excused',
             ],
+
             'remarks' => ['sometimes', 'nullable', 'string', 'max:1000'],
+
             'user_id' => [
                 'sometimes',
                 'integer',
@@ -44,10 +60,12 @@ class UpdateAttendanceRequest extends BaseAttendanceRequest
             ->getPayload()
             ->get('abilities') ?? [];
 
-        // Regular users cannot change the attendance owner.
-        if (
-            !in_array(Abilities::UpdateAnyAttendance, $abilities)
-        ) {
+        if (!is_array($abilities)) {
+            $abilities = [];
+        }
+
+        // Regular users cannot change attendance ownership.
+        if (!in_array(Abilities::UpdateAnyAttendance, $abilities)) {
             $rules['user_id'] = ['prohibited'];
         }
 
