@@ -6,19 +6,16 @@ use Illuminate\Http\JsonResponse;
 
 trait ApiResponses
 {
-    /**
-     * Shortcut for a 200 OK response.
-     */
     protected function ok(string $message, mixed $data = null): JsonResponse
     {
         return $this->success($message, $data, 200);
     }
 
-    /**
-     * Generic success response.
-     */
-    protected function success(string $message, mixed $data = null, int $statusCode = 200): JsonResponse
-    {
+    protected function success(
+        string $message,
+        mixed $data = null,
+        int $statusCode = 200
+    ): JsonResponse {
         return response()->json([
             'data' => $data,
             'message' => $message,
@@ -26,14 +23,20 @@ trait ApiResponses
         ], $statusCode);
     }
 
-    /**
-     * Error response.
-     */
     protected function error(string $message, int $statusCode): JsonResponse
     {
         return response()->json([
             'message' => $message,
             'status' => $statusCode,
         ], $statusCode);
+    }
+
+    /**
+     * Return a 403 Forbidden response.
+     */
+    protected function notAuthorized(
+        string $message = 'You are not authorized to perform this action.'
+    ): JsonResponse {
+        return $this->error($message, 403);
     }
 }

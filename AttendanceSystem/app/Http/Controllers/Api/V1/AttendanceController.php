@@ -65,13 +65,17 @@ class AttendanceController extends APIController
         );
     }
 
-    /**
-     * Update only the provided attendance fields.
-     */
     public function update(
         UpdateAttendanceRequest $request,
         Attendance $attendance
-    ): AttendanceResource {
+    ) {
+        // Check whether the logged-in user owns this attendance record.
+        if (!$this->isAble('update', $attendance)) {
+            return $this->notAuthorized(
+                'You are not authorized to update this attendance record.'
+            );
+        }
+
         $attendance->update(
             $request->mappedAttributes()
         );
