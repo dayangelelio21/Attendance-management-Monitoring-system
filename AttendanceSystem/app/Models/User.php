@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Filters\V1\UserFilter;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Builder;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 
 class User extends Authenticatable implements JWTSubject
@@ -37,6 +39,14 @@ class User extends Authenticatable implements JWTSubject
     public function attendances(): HasMany
     {
         return $this->hasMany(Attendance::class);
+    }
+
+    /**
+     * Apply query filters to users.
+     */
+    public function scopeFilter(Builder $builder, UserFilter $filters): Builder
+    {
+        return $filters->apply($builder);
     }
 
     /**

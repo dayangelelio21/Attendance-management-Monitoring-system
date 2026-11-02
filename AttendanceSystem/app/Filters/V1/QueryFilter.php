@@ -11,6 +11,12 @@ abstract class QueryFilter
 
     protected Request $request;
 
+    /**
+     * Allowed columns for sorting.
+     * Child filter classes define their own sortable columns.
+     */
+    protected array $sortable = [];
+
     public function __construct(Request $request)
     {
         $this->request = $request;
@@ -34,5 +40,36 @@ abstract class QueryFilter
         }
 
         return $this->builder;
+    }
+
+    /**
+     * Sort records using only approved columns.
+     *
+     * Example:
+     * ?sort=status
+     * ?sort=-created_at
+     * ?sort=status,-attendance_date
+     */
+    public function sort($value): void
+    {
+        $sortAttributes = explode(',', $value);
+
+        foreach ($sortAttributes as $attribute) {
+            $direction = 'asc';
+
+            if (str_starts_with($attribute, '-')) {
+                $direction = 'desc';
+                $attribute = substr($attribute, 1);
+            }
+
+            // Ignore columns that are not in the allowed list.
+            if (!array_key_exists($attribute, $this->sortable)) {
+                continue;
+            }
+
+            $column = $this->sortable[$attribute];
+
+            $this->builder->orderBy($column, $direction);
+        }
     }
 }

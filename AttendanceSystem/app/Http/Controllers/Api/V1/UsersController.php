@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Filters\V1\UserFilter;
 use App\Http\Resources\V1\UserResource;
 use App\Models\User;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -10,11 +11,11 @@ class UsersController extends APIController
 {
     /**
      * GET /api/v1/users
-     * Optionally include attendance records.
+     * Display filtered and sorted users.
      */
-    public function index(): AnonymousResourceCollection
+    public function index(UserFilter $filters): AnonymousResourceCollection
     {
-        $query = User::query();
+        $query = User::filter($filters);
 
         if ($this->include('attendances')) {
             $query->with('attendances');
@@ -27,7 +28,7 @@ class UsersController extends APIController
 
     /**
      * GET /api/v1/users/{user}
-     * Optionally include attendance records.
+     * Display one user.
      */
     public function show(User $user): UserResource
     {
