@@ -19,7 +19,7 @@ Route::middleware('auth:api')->group(function () {
 
     // Attendance management
     Route::apiResource('attendances', AttendanceController::class)
-        ->only(['index', 'show', 'store']);
+        ->only(['index', 'show', 'store', 'destroy']);
 
     // Users management
     Route::apiResource('users', UsersController::class)
@@ -28,5 +28,4 @@ Route::middleware('auth:api')->group(function () {
     // Nested attendance records belonging to a user
     Route::apiResource('users.attendances', UserAttendancesController::class)
         ->only(['index']);
-
 });

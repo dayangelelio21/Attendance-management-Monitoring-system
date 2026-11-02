@@ -10,10 +10,6 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class AttendanceController extends APIController
 {
-    /**
-     * GET /api/v1/attendances
-     * Display filtered attendance records.
-     */
     public function index(AttendanceFilter $filters): AnonymousResourceCollection
     {
         $query = Attendance::filter($filters);
@@ -27,10 +23,6 @@ class AttendanceController extends APIController
         );
     }
 
-    /**
-     * POST /api/v1/attendances
-     * Create a new attendance record.
-     */
     public function store(StoreAttendanceRequest $request): AttendanceResource
     {
         $attendance = Attendance::create(
@@ -42,10 +34,6 @@ class AttendanceController extends APIController
         );
     }
 
-    /**
-     * GET /api/v1/attendances/{attendance}
-     * Display one attendance record.
-     */
     public function show(Attendance $attendance): AttendanceResource
     {
         if ($this->include('user')) {
@@ -53,5 +41,15 @@ class AttendanceController extends APIController
         }
 
         return new AttendanceResource($attendance);
+    }
+
+    /**
+     * Delete an attendance record.
+     */
+    public function destroy(Attendance $attendance)
+    {
+        $attendance->delete();
+
+        return $this->ok('Attendance successfully deleted.');
     }
 }
