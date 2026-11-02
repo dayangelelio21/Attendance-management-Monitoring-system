@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Filters\V1\UserFilter;
+use App\Permissions\V1\Abilities;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -18,6 +19,7 @@ class User extends Authenticatable implements JWTSubject
         'name',
         'email',
         'password',
+        'is_manager',
     ];
 
     protected $hidden = [
@@ -30,6 +32,7 @@ class User extends Authenticatable implements JWTSubject
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_manager' => 'boolean',
         ];
     }
 
@@ -50,7 +53,7 @@ class User extends Authenticatable implements JWTSubject
     }
 
     /**
-     * Get the identifier that will be stored in the subject claim.
+     * Get the identifier stored in the JWT subject claim.
      */
     public function getJWTIdentifier()
     {
@@ -58,10 +61,12 @@ class User extends Authenticatable implements JWTSubject
     }
 
     /**
-     * Return a key-value array containing any custom claims.
+     * Return custom JWT claims, including user abilities.
      */
     public function getJWTCustomClaims(): array
     {
-        return [];
+        return [
+            'abilities' => Abilities::getAbilities($this),
+        ];
     }
 }
