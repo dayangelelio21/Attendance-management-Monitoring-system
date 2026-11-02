@@ -9,24 +9,52 @@ use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 
 class AttendancePolicy
 {
-    public function update(User $user, Attendance $attendance): bool
+    private function getAbilities(): array
     {
         $abilities = JWTAuth::parseToken()
             ->getPayload()
             ->get('abilities') ?? [];
 
-        // Ensure abilities are always an array.
-        if (!is_array($abilities)) {
-            $abilities = [];
-        }
+        return is_array($abilities) ? $abilities : [];
+    }
 
-        // Managers can update any attendance record.
+    public function store(User $user): bool
+    {
+        return in_array(
+            Abilities::CreateAttendance,
+            $this->getAbilities()
+        );
+    }
+
+    public function update(User $user, Attendance $attendance): bool
+    {
+        $abilities = $this->getAbilities();
+
         if (in_array(Abilities::UpdateAnyAttendance, $abilities)) {
             return true;
         }
 
-        // Regular users can update only their own records.
         return in_array(Abilities::UpdateOwnAttendance, $abilities)
+            && $user->id === $attendance->user_id;
+    }
+
+    public function replace(User $user, Attendance $attendance): bool
+    {
+        return in_array(
+            Abilities::UpdateAnyAttendance,
+            $this->getAbilities()
+        );
+    }
+
+    public function delete(User $user, Attendance $attendance): bool
+    {
+        $abilities = $this->getAbilities();
+
+        if (in_array(Abilities::DeleteAnyAttendance, $abilities)) {
+            return true;
+        }
+
+        return in_array(Abilities::DeleteOwnAttendance, $abilities)
             && $user->id === $attendance->user_id;
     }
 }

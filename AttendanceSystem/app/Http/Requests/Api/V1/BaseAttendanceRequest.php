@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 
 class BaseAttendanceRequest extends FormRequest
@@ -15,7 +16,13 @@ class BaseAttendanceRequest extends FormRequest
 
         $userId = $data['relationships']['user']['data']['id'] ?? null;
 
-        // Only merge user_id when the request actually supplies it.
+        // For nested routes, get the user ID from the URL.
+        $routeUser = $this->route('user');
+
+        if ($routeUser instanceof User) {
+            $userId = $routeUser->id;
+        }
+
         if ($userId !== null) {
             $this->merge([
                 'user_id' => $userId,
